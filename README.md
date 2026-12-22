@@ -37,6 +37,7 @@
 - 新 query parser 盲解十问，输出六轴约束 + 最多 5 个 canonical 叶子候选（不含 gold / 旧解析）。
 - 重试（同一 canonical 数据 + v0.3 多轴打分）：旧 qparsed **top1 4/8、top5 7/8、MRR .646** → 新 parser + 叶子候选 **top1 6/8、top5 8/8、MRR .875**。
 - U02「难过」从第 279 升到第 2；U08、U09 升到第 1。U05/U10 仍未拒答；plus 模式下空题最高 0.231、有答案题最低 0.400，阈值 0.30 可以筛掉两题（dev 上的观察，未校准）。
+- **归因：query 改写/parser 是这轮的主要杠杆**——标签融合只并了 9 个叶子，对十问没带来提升；新 parser 把口语问法翻成多轴约束 + 叶子候选，才把 top1 4→6/8、top5 7→8/8。
 - 见 [v0.4 融合与 parser 重试](docs/research/v0.4-fusion-parser-retest.md)。下一批新记忆/新题将是独立测试集。
 
 ## 仓库结构
