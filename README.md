@@ -4,7 +4,7 @@
 
 给记忆一个可定位的多维坐标：先用时间、事件、场景、人物、事物等**分面**把候选圈进小范围，再用混合检索 / BGE / rerank 在小范围里做语义精查。**分面是召回器，不是最终判官。**
 
-> 状态：research prototype v0.2 已完成，工程化 v0.3 设计进行中（2026-12-22）。
+> 状态：research prototype v0.2 已完成；v0.3 第一轮多轴数据 + oracle 约束交叉探针已完成（2026-12-22）。
 
 ## 核心结论（截至 v0.2）
 
@@ -17,6 +17,13 @@
 
 详见 [研究原型记录 v0.2](docs/research-record-v0.2.md)。
 
+### v0.3 第一轮（oracle 约束，非端到端）
+
+- 300 条记录补了时间时段轴、暂定场景轴，role/domain/topic/entity/source 各自独立。
+- 24 道多轴题：**去掉内容词后，仅 time/role/domain/scene/session/source 的约束交集平均 2.79 条（中位 2，范围 1~10），23/23 有答案题的 gold 全在交集里**。单轴单独看很宽（role 234、domain 41、scene 21）。
+- 带内容词的完整约束下 v0.3 与 char BM25 都是 100%：题面泄漏了原文独特词，**只能算烟测，不作数**。
+- 见 [v0.3 多轴探针](docs/research/v0.3-multiaxis-probe.md)。事件仍是每条 1 个 topic；本轮未做事件多叶子与三级融合。
+
 ## 仓库结构
 
 ```text
@@ -24,7 +31,9 @@ docs/
   architecture-v0.3.md        # 真正的多维（多轴）设计草案
   research-record-v0.2.md      # 研究原型总记录
   research/                    # 各轮实验报告（无原始记忆正文）
-src/facetmem/                  # 工程骨架（v0.3 起步）
+configs/scenes_v0.3.json      # session → 暂定场景标签
+src/facetmem/                  # 多轴打分、词面基线、时间轴
+scripts/                       # 数据构建与评测脚本
 tests/
 pyproject.toml
 ```
