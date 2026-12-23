@@ -59,6 +59,7 @@
 - **生活 thread + message_role**：337 条 → 195 thread；ack 76 条不进主索引后，候选消息 13.3→**9.9 条**，任一 gold 仍 12/12、全 gold 11/12。复核后已把误圈进 L03 gold 的 id 33「好笑」移除（L03 gold 改 [34,35]）。详见 [thread/message_role 试验](docs/research/v0.5-thread-message-roles.md)。
 - **cross-encoder 区内精查（同日）**：工作 top1 **9/12（75%）** MRR .854；生活全量 5/12，**只在 message_role=answer 层精查 7/12（58.3%）**，候选压缩到 5.2 条/题。见 [候选区精查](docs/research/v0.5-candidate-rerank.md)。
 - **显著性接入初试（快照后）**：work 的 salience 加到 cross-encoder 分上 α=0.05~0.5 均无 top1/MRR 变化（9/12、.854）；生活没有 salience 字段。不能宣称增益。见 [salience 探针](docs/research/v0.5-salience-probe.md)。
+- **时间先验初试（快照后）**：相对时间放宽后，L06 的时间候选 0→3（含 gold），修掉了误杀；但把时间命中加到 cross-encoder 分上 α=0.05~1.0，生活 top1 仍 7/12、MRR .757，无提升。见 [时间先验](docs/research/v0.6-time-prior-probe.md)。
 - 见 [Round2 报告](docs/research/v0.5-round2-work-life.md)。
 
 ## 仓库结构
