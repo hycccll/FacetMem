@@ -118,6 +118,18 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 - 时间过滤会把 L06 误杀（parser 猜 12-15~19，gold 12-14）→ parser 不可靠时硬交叉危险。
 - 要真正缩小生活区：打标时不给附和/表情挂 topic，或把同话题连续消息聚成 thread 为单位召回。
 
+### Cross-encoder 区内精查（2026-12-24）与 message_role
+
+| 候选集 | 工作 top1 | 工作 MRR | 生活 top1 | 生活 MRR |
+|---|---:|---:|---:|---:|
+| cross-encoder，top5 叶子区全量 | **9/12 (.854)** | | 5/12 (.590) | |
+| cross-encoder，生活非 ack | — | | 5/12 (.603) | |
+| **cross-encoder，生活只保留 message_role=answer** | — | | **7/12 (.757)** | |
+
+- 工作跨编码器 top1 **9/12（75%）**（之前最好 7/12）；生活 answer 层 top1 **7/12（58.3%）**（之前 6/12）。
+- 生活全量时会被上下文句骗（L06 L11）；只在 answer 层精查后候选从 13.3 压到 **5.2 条/题**。
+- 旧库跨编码器模型：`I:\dsh\memory\models\reranker\model_quantized.onnx`。
+
 ### 生活 thread 聚合 + message_role 分层（2026-12-24）
 
 - 相邻同 topic 消息聚成 thread：337 条 → **195 thread**；top5 叶子 → 平均 **6.5 个候选 thread**，但消息总条数仍是 13.3 条。
