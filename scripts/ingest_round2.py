@@ -18,7 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # Life questions have no memory ids, only speaker/date/time.  These are the messages
 # that actually carry the answer text (not every message in that minute).
 LIFE_GOLD = {
-    1: [16], 2: [9, 5], 3: [33, 34, 35], 4: [44, 43, 46], 5: [56],
+    # L03: 原先误把同分钟的 33「好笑」也圈成 gold；它是附和、不在答案文字里，已剔除。
+    # 现在只保留真正给出招聘信息的两条。31「武汉…」是否补入待人工确认。
+    1: [16], 2: [9, 5], 3: [34, 35], 4: [44, 43, 46], 5: [56],
     6: [67, 66], 7: [110, 111], 8: [287, 200], 9: [227, 195], 10: [290],
     11: [142, 141, 143], 12: [299, 297], 13: [], 14: [], 15: [],
 }

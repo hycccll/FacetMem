@@ -54,7 +54,7 @@
 - **候选区内混合精查（同日第二轮）**：工作 `leaf+term_bge` top1 **7/12**、MRR **.764**；生活 `hybrid_query_bge` top1 **6/12**、MRR .681。生活候选区 15 题平均 **13.6 条消息**（6~23），工作全部 5 条。
 - **生活候选区大小曲线**：15 题共 204 条次、去重 140/337。top4 叶子已覆盖任一 gold 12/12（均 10.9 条），全 gold 需 top5（11/12）；可自适应扩叶。
 - **生活候选区再叠 domain/time 交叉**：只从 13.6→10.8 条，仍不够小；time 会把 L06 误杀（parser 错猜 12-15~19）。要缩小得靠 tagger 粒度/thread 聚合，而不是靠轴过滤。
-- **生活 thread + message_role**：337 条 → 195 thread；ack 76 条不进主索引后，候选消息 13.3→**9.9 条**，任一 gold 仍 12/12。唯一 gold 冲突 L03「好笑」被判 ack → 当初 gold 可能划宽（待确认）。详见 [thread/message_role 试验](docs/research/v0.5-thread-message-roles.md)。
+- **生活 thread + message_role**：337 条 → 195 thread；ack 76 条不进主索引后，候选消息 13.3→**9.9 条**，任一 gold 仍 12/12、全 gold 11/12。复核后已把误圈进 L03 gold 的 id 33「好笑」移除（L03 gold 改 [34,35]）。详见 [thread/message_role 试验](docs/research/v0.5-thread-message-roles.md)。
 - 见 [Round2 报告](docs/research/v0.5-round2-work-life.md)。
 
 ## 仓库结构

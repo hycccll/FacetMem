@@ -122,6 +122,6 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 
 - 相邻同 topic 消息聚成 thread：337 条 → **195 thread**；top5 叶子 → 平均 **6.5 个候选 thread**，但消息总条数仍是 13.3 条。
 - LLM 给消息分层：answer 128 / context 133 / ack 76；只让明确 ack 不进主索引（保留在 thread/回退）。
-- **去掉 ack 后候选消息平均 13.3 → 9.9 条**（15 题全算 13.6→9.9）；任一 gold 仍 **12/12**；全部 gold 11/12→10/12。
-- 原因：L03 的 gold 中 id 33「好笑」被判 ack（我们当初 gold 划宽了）；答案核心是 34「开7～12k」+ 35「10年经验游戏总监」。待人工确认 gold 是否修订。
+- **去掉 ack 后候选消息平均 13.3 → 9.9 条**（15 题全算 13.6→9.9）；任一 gold 仍 **12/12**；全部 gold 仍 **11/12**。
+- 复核修正：L03 的 gold 初划时误含 id 33「好笑」（ack 附和，不在答案文字里）；已移除，L03 gold 改为 [34,35]。修正后 gold 的 role 全是 answer，ack 过滤不再丢 gold。
 - 详见 `docs/research/v0.5-thread-message-roles.md`。
