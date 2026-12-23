@@ -60,6 +60,7 @@
 - **cross-encoder 区内精查（同日）**：工作 top1 **9/12（75%）** MRR .854；生活全量 5/12，**只在 message_role=answer 层精查 7/12（58.3%）**，候选压缩到 5.2 条/题。见 [候选区精查](docs/research/v0.5-candidate-rerank.md)。
 - **显著性接入初试（快照后）**：work 的 salience 加到 cross-encoder 分上 α=0.05~0.5 均无 top1/MRR 变化（9/12、.854）；生活没有 salience 字段。不能宣称增益。见 [salience 探针](docs/research/v0.5-salience-probe.md)。
 - **时间先验初试（快照后）**：相对时间放宽后，L06 的时间候选 0→3（含 gold），修掉了误杀；但把时间命中加到 cross-encoder 分上 α=0.05~1.0，生活 top1 仍 7/12、MRR .757，无提升。见 [时间先验](docs/research/v0.6-time-prior-probe.md)。
+- **时间邻域上下文（快照后）**：生活 answer 候选精查时拼同 thread 的“前一条+当前+后一条”，cross-encoder **top1 7/12→8/12、MRR .757→.806**（当前生活最好）；前后各两条 8/12 .792、整段 thread 7/12 .750。见 [上下文窗口](docs/research/v0.6-context-window-probe.md)。
 - 见 [Round2 报告](docs/research/v0.5-round2-work-life.md)。
 
 ## 仓库结构
