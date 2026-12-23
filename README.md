@@ -61,6 +61,7 @@
 - **显著性接入初试（快照后）**：work 的 salience 加到 cross-encoder 分上 α=0.05~0.5 均无 top1/MRR 变化（9/12、.854）；生活没有 salience 字段。不能宣称增益。见 [salience 探针](docs/research/v0.5-salience-probe.md)。
 - **时间先验初试（快照后）**：相对时间放宽后，L06 的时间候选 0→3（含 gold），修掉了误杀；但把时间命中加到 cross-encoder 分上 α=0.05~1.0，生活 top1 仍 7/12、MRR .757，无提升。见 [时间先验](docs/research/v0.6-time-prior-probe.md)。
 - **时间邻域上下文（快照后）**：生活 answer 候选精查时拼同 thread 的“前一条+当前+后一条”，cross-encoder **top1 7/12→8/12、MRR .757→.806**（当前生活最好）；前后各两条 8/12 .792、整段 thread 7/12 .750。见 [上下文窗口](docs/research/v0.6-context-window-probe.md)。
+- **锚点闸门冒烟（快照后）**：24 条手造探针（真锚点/绝对时间/泛词/指代不明各 6）独立盲分类 24/24 一致，未把 ambiguous 当锚点；只是闸门，锚点检索还没做。见 [锚点闸门](docs/research/v0.6-anchor-gate-probe.md)。
 - 见 [Round2 报告](docs/research/v0.5-round2-work-life.md)。
 
 ## 仓库结构
