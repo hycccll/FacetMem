@@ -6,6 +6,8 @@
 
 接口：**[Query 改写 Schema v1](docs/schema-v1.md)**（机器可读：[query_rewrite.v1.json](schema/query_rewrite.v1.json)）；跨数据集的 top5 评测总表：[evaluation-summary.md](docs/evaluation-summary.md)。
 
+研究快照：**[2026-12-24 v0.5](docs/snapshots/2026-12-24-v0.5.md)**（tag `snapshot-2026-12-24-v0.5`）——封存已验证主闭环、数据与缺口，后续继续补 12-21 构想稿的时间事件流 / 显著性等。
+
 > 状态：research prototype v0.2 已完成；v0.3 多轴/多叶子 + v0.4 标签融合/新 query parser 已完成（2026-12-22）；Round2 工作/生活独立测试首轮完成（2026-12-24）。
 
 ## 核心结论（截至 v0.2）
