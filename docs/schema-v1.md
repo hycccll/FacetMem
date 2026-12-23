@@ -18,6 +18,16 @@
 - 改写时把“我”硬猜成 role=用户，或按语义硬猜 scene/time，反而把 gold 扣掉：
   **没把握的轴必须 null，不许硬猜**。
 
+## 跨场景通用性
+
+- **字段结构不绑定任何 dataset**：工作、生活、以后的任意场景，都是同一个 `items[].constraints`（9 个可选槽位）。
+  场景差异只通过 `dataset` + 该 dataset 的词表/场景表/人物表注入，不改 schema。
+- `domains` 不硬编码枚举（交给各 dataset 的 domain registry；工作 10 个技术域、生活 10 个生活域）；
+  `role` 也是通用“说话人/角色”槽位（工作=用户/助手，生活=水月/寒叶；以后可扩展）。
+- 某个场景没有的轴就空着：生活的 `scene` 恒 null，没有 session/source 也照常是 null/[]；不需要为场景开新字段。
+- 以后增加新场景 = 注册该场景的 `leaf_vocab`、`scenes`、domain/person 词表；schema、改写规则、检索侧契约不变。
+- 版本由顶层 `schema_version = facetmem.query_rewrite.v1` 固定；新增轴时升 v2。
+
 ## 顶层结构
 
 ```json
