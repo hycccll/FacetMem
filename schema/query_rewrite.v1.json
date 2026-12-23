@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://facetmem.local/schema/query_rewrite.v1.json",
+  "title": "FacetMem Query Rewrite v1",
+  "description": "Blind query rewrite output: axis constraints + canonical L3 leaf candidates. Consumed by the multi-axis retriever (v0.3) and BGE leaf matcher.",
+  "type": "object",
+  "required": ["schema_version", "as_of", "dataset", "items"],
+  "properties": {
+    "schema_version": {"const": "facetmem.query_rewrite.v1"},
+    "as_of": {"type": "string", "format": "date-time"},
+    "dataset": {"type": "string", "description": "Dataset / vocabulary namespace, e.g. work, life, old_user10."},
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/Item"}
+    }
+  },
+  "$defs": {
+    "Item": {
+      "type": "object",
+      "required": ["qid", "query", "asked", "target_facet", "constraints", "confidence"],
+      "properties": {
+        "qid": {"type": "string"},
+        "query": {"type": "string"},
+        "asked": {
+          "enum": ["what", "which", "whether", "who", "when", "how", "why", "count", "other"]
+        },
+        "target_facet": {"enum": ["事物", "事件", "时间", "人物", "数值", "其他"]},
+        "constraints": {"$ref": "#/$defs/Constraints"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "evidence": {"type": "array", "items": {"type": "string"}, "description": "Optional short quotes/evidence from query text."},
+        "notes": {"type": "string"}
+      }
+    },
+    "Constraints": {
+      "type": "object",
+      "required": ["time", "role", "domains", "scene", "entities", "topic_terms", "leaf_candidates", "session", "source"],
+      "properties": {
+        "time": {
+          "anyOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "required": ["start", "end"],
+              "properties": {
+                "start": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+                "end": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+                "period": {
+                  "anyOf": [
+                    {"enum": ["凌晨", "清晨", "上午", "下午", "晚上", "深夜"]},
+                    {"type": "null"}
+                  ]
+                },
+                "label": {"type": "string"}
+              }
+            }
+          ]
+        },
+        "role": {
+          "anyOf": [{"type": "null"}, {"type": "string"}],
+          "description": "Explicit speaker/owner label only from this dataset's registry: 用户/助手 (work) or 水月/寒叶 (life). Null when pronouns do not determine it."
+        },
+        "domains": {"type": "array", "maxItems": 2, "uniqueItems": true, "items": {"type": "string"}},
+        "scene": {"anyOf": [{"type": "null"}, {"type": "string"}]},
+        "entities": {"type": "array", "maxItems": 4, "uniqueItems": true, "items": {"type": "string"}},
+        "topic_terms": {"type": "array", "maxItems": 6, "uniqueItems": true, "items": {"type": "string"}},
+        "leaf_candidates": {
+          "type": "array", "maxItems": 5, "uniqueItems": true, "items": {"type": "string"},
+          "description": "Exact names from this dataset's canonical L3 vocabulary (leaf_vocab_v*.txt). These are semantic candidates for BGE matching, not literal-match requirements."
+        },
+        "session": {"anyOf": [{"type": "null"}, {"type": "string"}]},
+        "source": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

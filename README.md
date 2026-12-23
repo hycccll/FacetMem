@@ -4,6 +4,8 @@
 
 给记忆一个可定位的多维坐标：先用时间、事件、场景、人物、事物等**分面**把候选圈进小范围，再用混合检索 / BGE / rerank 在小范围里做语义精查。**分面是召回器，不是最终判官。**
 
+接口：**[Query 改写 Schema v1](docs/schema-v1.md)**（机器可读：[query_rewrite.v1.json](schema/query_rewrite.v1.json)）；跨数据集的 top5 评测总表：[evaluation-summary.md](docs/evaluation-summary.md)。
+
 > 状态：research prototype v0.2 已完成；v0.3 多轴/多叶子 + v0.4 标签融合/新 query parser 已完成（2026-12-22）；Round2 工作/生活独立测试首轮完成（2026-12-24）。
 
 ## 核心结论（截至 v0.2）
@@ -57,6 +59,9 @@ docs/
   architecture-v0.3.md        # 真正的多维（多轴）设计草案
   research-record-v0.2.md      # 研究原型总记录
   research/                    # 各轮实验报告（无原始记忆正文）
+  schema-v1.md                 # Query 改写 / 轴对齐契约
+  evaluation-summary.md        # 各方案 top5 总表
+schema/query_rewrite.v1.json   # 机器可读 schema
 configs/scenes_v0.3.json      # session → 暂定场景标签
 src/facetmem/                  # 多轴打分、词面基线、时间轴
 scripts/                       # 数据构建与评测脚本
