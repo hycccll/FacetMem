@@ -1,102 +1,111 @@
 # FacetMem
 
-**FacetMem** — 多维分面 × 时间事件流的记忆检索研究原型。
+**先用多维分面把记忆缩小成候选区，再在小区里做语义精查。**
 
-给记忆一个可定位的多维坐标：先用时间、事件、场景、人物、事物等**分面**把候选圈进小范围，再用混合检索 / BGE / rerank 在小范围里做语义精查。**分面是召回器，不是最终判官。**
+FacetMem 是一个记忆检索研究原型：查询先被改写成多维约束 + 三级叶子候选；候选叶子与记忆的三级话题做 BGE 向量匹配，圈出 5~14 条候选记忆；最后只在候选区内用 cross-encoder / BGE / BM25 选出最可能的那一条。
 
-接口：**[Query 改写 Schema v1](docs/schema-v1.md)**（机器可读：[query_rewrite.v1.json](schema/query_rewrite.v1.json)）；跨数据集的 top5 评测总表：[evaluation-summary.md](docs/evaluation-summary.md)。
+> **分面负责定位，向量与原文负责精查；分面不是最终判官。**
 
-研究快照：**[2026-12-24 v0.5](docs/snapshots/2026-12-24-v0.5.md)**（tag `snapshot-2026-12-24-v0.5`）——封存已验证主闭环、数据与缺口，后续继续补 12-21 构想稿的时间事件流 / 显著性等。
+当前是研究快照状态（2026-12-24，v0.5），不是成品记忆服务：没有数据库/API，没有自动入库流水线，评测数据与模型都在本地。下面的数字来自复现实验，不是长期线上指标。
 
-> 状态：research prototype v0.2 已完成；v0.3 多轴/多叶子 + v0.4 标签融合/新 query parser 已完成（2026-12-22）；Round2 工作/生活独立测试首轮完成（2026-12-24）。
+## 现在做到了什么
 
-## 核心结论（截至 v0.2）
+| Round2 独立测试（各有 12 道有答案题） | 字符 BM25 | **FacetMem 当前最好** |
+|---|---:|---:|
+| 工作 300 条：top1 / MRR | 1/12 | **9/12（75%）/ .854** |
+| 工作：top5 候选区覆盖任一 gold | 2/12（top5 文档） | **12/12** |
+| 生活 337 条：top1 / MRR | 0/12 | **8/12（66.7%）/ .806** |
+| 生活：top5 叶子候选区覆盖任一 gold | 1/12（top5 文档） | **12/12** |
 
-- 300 条 DSH 工作记忆 / 300 道生成题上，字符 bigram BM25 的 R@1 为 95.0%，旧 full 为 92.3% —— 生成题存在字面泄漏，不能当真实召回上限。
-- 真人十问（8 题有答案 + 2 题应拒答）上，冻结版 v0.2 top1 只有 2/8、top5 3/8；旧 full top1 3/8、top5 4/8。两者候选并集覆盖 8/8（任一 gold）——互补，不替代。
-- 纯分面 R@1 很低（300 题 49.7%），但补上 `keywords → 记忆 topic/实体` 后，十问 7/8 的 gold 被圈进 1~18 条候选；**分面负责 Recall@5/@10，BGE/rerank 负责 R@1**。
-- 三级 topic 向量软匹配（BGE-small-zh-v1.5）能补硬匹配：300 题硬匹配 59.0% → 硬匹配 ∪ BGE top5 叶子 69.3%。
-- 同二级约束的 BGE 在 domain 对得上的 206/300 题上，top1 48.1% vs 全局 39.3%、top5 77.2% vs 65.5%，94 题变好 0 题变差；但 query domain 覆盖率只有 68.7%，需要同域优先、全局兜底。
-- 三级标签太碎（297 个 event topic，多数只出现 1~2 次）；需要同域 BGE 候选 + LLM 关系判定 + LLM canonical 命名的“标签融合”，以及一条记忆挂多个叶子的多标签。
+- “top5 候选区”不是 top5 文档命中：是 **top5 叶子挂的所有原文档/消息的并集**（工作恰好 5 条；生活 13.6 条，过滤 message_role 后 5.2 条）。
+- 生活当前最好 = top5 叶子 → `message_role=answer` 候选（平均 5.2 条）→ cross-encoder，输入拼同 thread 的“前一条 + 当前 + 后一条”。
+- 工作当前最好 = top5 叶子 → 5 条候选 → cross-encoder。
+- 旧十问（8 道有答案，dev 上开发过的，不是独立测试）：新 parser top1 6/8、top5 8/8、MRR .875。旧 300 生成题有字面泄漏（BM25 R@5 98.3%），只当回归。
 
-详见 [研究原型记录 v0.2](docs/research-record-v0.2.md)。
+详见 [评测总表](docs/evaluation-summary.md) 与 [研究快照](docs/snapshots/2026-12-24-v0.5.md)（tag `snapshot-2026-12-24-v0.5`）。
 
-### v0.3 第一轮（oracle 约束，非端到端）
+## 怎么做：当前主链路
 
-- 300 条记录补了时间时段轴、暂定场景轴，role/domain/topic/entity/source 各自独立。
-- 24 道多轴题：**去掉内容词后，仅 time/role/domain/scene/session/source 的约束交集平均 2.79 条（中位 2，范围 1~10），23/23 有答案题的 gold 全在交集里**。单轴单独看很宽（role 234、domain 41、scene 21）。
-- 带内容词的完整约束下 v0.3 与 char BM25 都是 100%：题面泄漏了原文独特词，**只能算烟测，不作数**。
-- 见 [v0.3 多轴探针](docs/research/v0.3-multiaxis-probe.md)。
+```text
+query
+  │
+  ▼
+① Query 改写（LLM，blind；schema v1）
+   多轴约束：time / role / domains / scene / entities / session / source
+   + 1~5 个 canonical leaf_candidates
+  │
+  ▼
+② 三级叶子 BGE 召回
+   leaf_candidates × 全部 doc topic 叶子 → cosine → top5 叶子
+   → 这些叶子挂的所有原文档/消息 = 候选区
+  │
+  ▼
+③ 可选结构化过滤（生活）
+   top5 叶子区 → message_role=answer 的候选（平均 5.2 条）
+  │
+  ▼
+④ 候选区内精查
+   cross-encoder(query, 候选文本) 重排
+   （生活当前最好：文本拼同 thread 的前一条+当前+后一条）
+  │
+  ▼
+最终 top1 证据条目（带原文 id）
+```
 
-### v0.3 第二轮：用户十问重跑 + 事件多叶子
+为什么 BGE 叶子是必需的：同一题库里，**字面 leaf 匹配** top5 只到 7/12（工作）、6/12（生活）；改用叶子 BGE 后候选区覆盖 **12/12、12/12**。不是把标签当硬过滤，而是把“语义正确的叶子”找出来。
+为什么 query 改写是必需的：直接拿 query 原句去比叶子 BGE，工作 top5 只有 4/12、生活 5/12；先改写成 leaf_candidates 才锁得住。
 
-- 用同一份旧 qparsed（不重新解析）跑 v0.3 多轴软打分：**top1 4/8、top5 7/8、MRR 0.6671**（冻结 v0.2 为 2/8、3/8）。U02 仍第 279；U05/U10 仍无拒答。
-- 事件多叶子已重打：300 条全部 2~4 个叶子（4 个 159、3 个 100、2 个 41），总 1018 个叶子；但 **1013 个 unique**，几乎全都只出现一次——更像细摘要，还不是可复用词表。
-- 多叶子重跑十问：top1 仍 4/8、top5 仍 7/8，MRR 0.6671→0.6463（**没有提升**）。下一步的瓶颈是标签融合与 query parser，不是叶子数量。
-- 见 [v0.3 十问与多叶子](docs/research/v0.3-user10-multileaf.md)。
+## 已验证的经验（也包括没成功的）
 
-### v0.4：标签融合 + 新 query parser 重试十问
+- **平均 coverage 会稀释证据**：把 6 个原词 + 5 个叶子候选一起算平均命中，gold 只拿 1/10；这不是“锁不住”，是评分写错。叶子 BGE 用 max-sim。
+- **不确定的约束必须 null**：把“我”硬猜成 role=用户、scene/time 猜窄，会把正确的 gold 扣下去甚至滤没。时间放宽后 L06 才不被误杀。
+- **生活打标粒度是瓶颈**：一条 topic 常挂十几条短消息（「模型热更新」12 条，含“是啊/？？？”）；`message_role` 把 ack 76 条挡在主索引外（候选 13.3→9.9），thread 聚合把 337 条消息变成 195 个对话段。
+- **精查要比候选重要**：候选区 12/12 已经锁住，但生活只按叶子/纯向量取 top1 仍差；cross-encoder、answer 层、同 thread 上下文把 top1 从 3/12 提到 8/12。
+- **负结果照实记**：显著性 `salience` 加到重排 α=0.05~0.5 没有任何变化；时间日期窗作为软先验也没有提升；纯 BM25 在生活短消息上很差。
+- **多 gold 不该强求都进 top1**：多 gold 是几条消息拼成答案，合理指标是 top1 任一 gold、all-gold@K、或合成回答完整率，不是 top1 all-gold。
 
-- 同域 BGE 候选 97 对 → LLM 判关系：same 9 / hierarchical 18 / related 67 / unrelated 3；same 并成 8 簇，三级词表 **1013→1004**（同义聚类救不了长尾，必须做标签入口闸门）。
-- 新 query parser 盲解十问，输出六轴约束 + 最多 5 个 canonical 叶子候选（不含 gold / 旧解析）。
-- 重试（同一 canonical 数据 + v0.3 多轴打分）：旧 qparsed **top1 4/8、top5 7/8、MRR .646** → 新 parser + 叶子候选 **top1 6/8、top5 8/8、MRR .875**。
-- U02「难过」从第 279 升到第 2；U08、U09 升到第 1。U05/U10 仍未拒答；plus 模式下空题最高 0.231、有答案题最低 0.400，阈值 0.30 可以筛掉两题（dev 上的观察，未校准）。
-- **归因：query 改写/parser 是这轮的主要杠杆**——标签融合只并了 9 个叶子，对十问没带来提升；新 parser 把口语问法翻成多轴约束 + 叶子候选，才把 top1 4→6/8、top5 7→8/8。
-- 见 [v0.4 融合与 parser 重试](docs/research/v0.4-fusion-parser-retest.md)。下一批新记忆/新题将是独立测试集。
+## 还没完成（对照 2026-12-21 构想稿）
 
-### Round2 独立测试：工作 300 + 生活 337
-
-- 新工作 300 条 / 15 题（9 单 gold、3 双 gold、3 无答案）；新生活 337 条微信消息 / 15 题（12 有答案、3 无答案）。已统一格式、校验全部 gold。
-- 两套都重新打面：时间、事件 domain/topic、场景（生活无场景）、人物、事物、来源；随后用两个 blind parser 解析 15+15 题，跑 v0.3 多轴软打分。
-- **工作**：BM25 top1 1/12、top5 2/12 → v0.3+parser **top1 3/12、top5 7/12**。
-- **生活**：BM25 top1 0/12、top5 1/12 → v0.3+parser **top1 2/12、top5 6/12**。
-- 比旧十问低得多（6/8、8/8）——这是更诚实的独立成绩。3+3 道无答案题的 top1 分与有答案题重叠，**阈值拒答失效**。
-- **补测（同日，纠正）**：上一版漏了三级叶子的 BGE 向量。用 parser 的 leaf_candidates 做 BGE 向量取 top5 叶子后，**两套 top5 候选区都覆盖 12/12 有答案题**（工作区域 5 条、生活平均 13.3 条）；top1 仍是 3/12 工作、7/12 生活——区域能锁住，差的是区域内精排。上一版纯字面 leaf 的 3/12、2/12 不能当“锁不住”的结论。
-- **候选区精查（同日）**：在锁定 top5 叶子的候选区内重排（leaf+BGE 全文）：工作/生活 top1 都到 **6/12（50%）**，MRR .688/.644；只见叶子相似时 3/12（doc-level）。见 [候选区精查](docs/research/v0.5-candidate-rerank.md)。
-- **候选区内混合精查（同日第二轮）**：工作 `leaf+term_bge` top1 **7/12**、MRR **.764**；生活 `hybrid_query_bge` top1 **6/12**、MRR .681。生活候选区 15 题平均 **13.6 条消息**（6~23），工作全部 5 条。
-- **生活候选区大小曲线**：15 题共 204 条次、去重 140/337。top4 叶子已覆盖任一 gold 12/12（均 10.9 条），全 gold 需 top5（11/12）；可自适应扩叶。
-- **生活候选区再叠 domain/time 交叉**：只从 13.6→10.8 条，仍不够小；time 会把 L06 误杀（parser 错猜 12-15~19）。要缩小得靠 tagger 粒度/thread 聚合，而不是靠轴过滤。
-- **生活 thread + message_role**：337 条 → 195 thread；ack 76 条不进主索引后，候选消息 13.3→**9.9 条**，任一 gold 仍 12/12、全 gold 11/12。复核后已把误圈进 L03 gold 的 id 33「好笑」移除（L03 gold 改 [34,35]）。详见 [thread/message_role 试验](docs/research/v0.5-thread-message-roles.md)。
-- **cross-encoder 区内精查（同日）**：工作 top1 **9/12（75%）** MRR .854；生活全量 5/12，**只在 message_role=answer 层精查 7/12（58.3%）**，候选压缩到 5.2 条/题。见 [候选区精查](docs/research/v0.5-candidate-rerank.md)。
-- **显著性接入初试（快照后）**：work 的 salience 加到 cross-encoder 分上 α=0.05~0.5 均无 top1/MRR 变化（9/12、.854）；生活没有 salience 字段。不能宣称增益。见 [salience 探针](docs/research/v0.5-salience-probe.md)。
-- **时间先验初试（快照后）**：相对时间放宽后，L06 的时间候选 0→3（含 gold），修掉了误杀；但把时间命中加到 cross-encoder 分上 α=0.05~1.0，生活 top1 仍 7/12、MRR .757，无提升。见 [时间先验](docs/research/v0.6-time-prior-probe.md)。
-- **时间邻域上下文（快照后）**：生活 answer 候选精查时拼同 thread 的“前一条+当前+后一条”，cross-encoder **top1 7/12→8/12、MRR .757→.806**（当前生活最好）；前后各两条 8/12 .792、整段 thread 7/12 .750。见 [上下文窗口](docs/research/v0.6-context-window-probe.md)。
-- **锚点闸门冒烟（快照后）**：24 条手造探针（真锚点/绝对时间/泛词/指代不明各 6）独立盲分类 24/24 一致，未把 ambiguous 当锚点；只是闸门，锚点检索还没做。见 [锚点闸门](docs/research/v0.6-anchor-gate-probe.md)。
-- 见 [Round2 报告](docs/research/v0.5-round2-work-life.md)。
+- **时间事件流**：只有时间戳→日期/时段路径；同 thread 前后邻域上下文已经有增益；“锚点式”（“聊 X 那次之前”）只做了 24 条闸门冒烟，锚点解析和检索还没实现。
+- **显著性**：工作数据存了 `salience`(S0)，目前没有可靠增益；生活无该字段。
+- **拒答 / 澄清 / 分层放宽**：6 道无答案题都还没解决，top1 分数阈值在 Round2 上失效。
+- **标签治理**：canonical 三级词表、别名/定义/上下位、入口闸门都没正式落地；新工作数据 topic 又 300/300 唯一。
+- **多层粒度 / 多归属 DAG / 地点轴**：未做。
+- **规模与工程化**：没有向量库/数据库/API；LLM 打标未做 token 预算；当前脚本带实验机绝对路径，不是克隆即跑的一键复现包。
 
 ## 仓库结构
 
 ```text
 docs/
-  architecture-v0.3.md        # 真正的多维（多轴）设计草案
-  research-record-v0.2.md      # 研究原型总记录
-  research/                    # 各轮实验报告（无原始记忆正文）
-  schema-v1.md                 # Query 改写 / 轴对齐契约
-  evaluation-summary.md        # 各方案 top5 总表
-schema/query_rewrite.v1.json   # 机器可读 schema
-configs/scenes_v0.3.json      # session → 暂定场景标签
-src/facetmem/                  # 多轴打分、词面基线、时间轴
-scripts/                       # 数据构建与评测脚本
-tests/
-pyproject.toml
+  architecture.md                 # 当前架构说明（从这里读起）
+  schema-v1.md                    # Query 改写 / 轴对齐契约
+  evaluation-summary.md           # 跨数据集评测总表
+  snapshots/2026-12-24-v0.5.md    # 封存的已验证状态 + 缺口
+  research/                       # 各轮实验报告（含负结果，无原始记忆正文）
+  architecture-v0.3.md            # 历史设计草案（已被 architecture.md 取代）
+schema/query_rewrite.v1.json      # 机器可读 schema
+configs/scenes_v0.3.json          # 旧工作数据 session → 场景映射
+configs/scenes_v05_work.json      # 新工作数据 session → 场景映射
+src/facetmem/                     # 多轴软打分、BM25 基线、时间轴、schema dataclass
+scripts/                          # 数据构建、盲解析产物接入、BGE/精查实验、评测
+tests/                            # 6 个单元测试（多轴软打分 / 时间路径）
 ```
 
-## 下一步
+**推荐阅读顺序**：本 README → [架构设计](docs/architecture.md) → [schema v1](docs/schema-v1.md) → [评测总表](docs/evaluation-summary.md) → [研究快照](docs/snapshots/2026-12-24-v0.5.md) → `docs/research/` 里感兴趣的那轮。
 
-1. 诊断 Round2 失分题：query parser 选词/权重、时间约束、候选并集；
-2. 同域三级标签融合 + 入口闸门；新工作数据 topic 又是 300/300 唯一；
-3. 拒答不能靠 top1 分阈值——要实体证据/澄清/重新校准；
-4. 找旧 full 在同一批 30 题上跑对照；候选并集 → BGE/rerank 精排。
+## 运行与复现
 
-## 数据与隐私
-
-原始聊天与记忆正文**不进本仓库**。`docs/` 只保留统计、记忆 id、结论与少量用于说明的片段；本地数据放在 `data/`（已 .gitignore），后续接口由配置注入。
-
-## 开发
+核心包只需要 Python ≥ 3.10、无第三方依赖：
 
 ```bash
 python -m pip install -e .
 python -m unittest discover -s tests -v
 ```
 
-Python ≥ 3.10。当前只有最小 schema 与时间轴骨架；v0.3 实现见 `docs/architecture-v0.3.md`。
+BGE 叶子 / cross-encoder 实验需要额外的本地模型与库（fastembed、onnxruntime、tokenizers、`BAAI/bge-small-zh-v1.5`、旧记忆库的量化 reranker）；这些脚本里保留了实验时的 `I:\...` 路径，复现时需按你的数据/模型位置修改。原始数据、模型与解析产物不在仓库内。
+
+## 数据与隐私
+
+原始聊天与记忆正文**不进仓库**；`data/` 在 `.gitignore` 中。`docs/` 只有统计、消息 id、结论和少量说明用片段。公开仓库可以复现方法与评测协议，不能复现私人数据本身。
+
+历史记录：[v0.2 研究记录](docs/research-record-v0.2.md) · [v0.3 多轴探针](docs/research/v0.3-multiaxis-probe.md) · [v0.4 融合与 parser](docs/research/v0.4-fusion-parser-retest.md) · [Round2 独立测试](docs/research/v0.5-round2-work-life.md) · [候选区精查](docs/research/v0.5-candidate-rerank.md) · [thread/message_role](docs/research/v0.5-thread-message-roles.md) · [时间邻域](docs/research/v0.6-context-window-probe.md) · [锚点闸门](docs/research/v0.6-anchor-gate-probe.md)
