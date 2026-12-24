@@ -210,3 +210,10 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 - same 并查集合并（别名可逆）：**work 300→295；life 151→140**；1 个父子（模型本地可跑→苹果本地跑模型）只记录。
 - 映射前后原 Round2 有答案题：work top1 9/12、MRR .854 不变；life top1 8/12、MRR .806 不变；叶子区覆盖均 12/12；候选数略增（5.0→5.17；5.17→5.5）。
 - 未做：定义/置信度、入口闸门、父类继承；只覆盖近邻候选对。详见 `docs/research/v0.6-canonical-registry-v05.md`。
+
+### 快照后补测：canonical 定义 + 入口闸门探针
+
+- 定义：work 295（平均置信 .834）、life 140（.887），写进 registry 的 definition/confidence。
+- 把 16 个 alias 当新标签做闸门：name-only BGE top1 **15/16**、top5 **16/16**；name+definition top1 14/16（定义别混进向量）。
+- 结论：入口必须 topK 候选 → LLM 判 same/hierarchical/related/unrelated；same 才可加 alias，相关/拿不准进候选池，不能只看阈值自动并。
+- 候选池/审核流、父子继承尚未落代码；定义仅由名称推断未用原文校准。见 canonical 报告。
