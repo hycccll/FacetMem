@@ -66,7 +66,7 @@ query
 
 ## 还没完成（对照 2026-12-21 构想稿）
 
-- **时间事件流**：只有时间戳→日期/时段路径；同 thread 前后邻域上下文已经有增益；“锚点式”（“聊 X 那次之前”）只做了 24 条闸门冒烟，锚点解析和检索还没实现。
+- **时间事件流**：只有时间戳→日期/时段路径；同 thread 前后邻域上下文已经有增益；“锚点式”做到锚点闸门 24/24 + mention→episode 解析 6/6，before/after 时间窗和实际锚点检索还没实现。
 - **显著性**：工作数据存了 `salience`(S0)，目前没有可靠增益；生活无该字段。
 - **拒答 / 澄清 / 分层放宽**：6 道无答案题都还没解决，top1 分数阈值在 Round2 上失效。
 - **标签治理**：canonical 三级词表、别名/定义/上下位、入口闸门都没正式落地；新工作数据 topic 又 300/300 唯一。
@@ -108,4 +108,4 @@ BGE 叶子 / cross-encoder 实验需要额外的本地模型与库（fastembed�
 
 原始聊天与记忆正文**不进仓库**；`data/` 在 `.gitignore` 中。`docs/` 只有统计、消息 id、结论和少量说明用片段。公开仓库可以复现方法与评测协议，不能复现私人数据本身。
 
-历史记录：[v0.2 研究记录](docs/research-record-v0.2.md) · [v0.3 多轴探针](docs/research/v0.3-multiaxis-probe.md) · [v0.4 融合与 parser](docs/research/v0.4-fusion-parser-retest.md) · [Round2 独立测试](docs/research/v0.5-round2-work-life.md) · [候选区精查](docs/research/v0.5-candidate-rerank.md) · [thread/message_role](docs/research/v0.5-thread-message-roles.md) · [时间邻域](docs/research/v0.6-context-window-probe.md) · [锚点闸门](docs/research/v0.6-anchor-gate-probe.md)
+历史记录：[v0.2 研究记录](docs/research-record-v0.2.md) · [v0.3 多轴探针](docs/research/v0.3-multiaxis-probe.md) · [v0.4 融合与 parser](docs/research/v0.4-fusion-parser-retest.md) · [Round2 独立测试](docs/research/v0.5-round2-work-life.md) · [候选区精查](docs/research/v0.5-candidate-rerank.md) · [thread/message_role](docs/research/v0.5-thread-message-roles.md) · [时间邻域](docs/research/v0.6-context-window-probe.md) · [锚点闸门](docs/research/v0.6-anchor-gate-probe.md) · [锚点 episode 解析](docs/research/v0.6-anchor-episode-resolution.md)

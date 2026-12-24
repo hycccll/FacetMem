@@ -164,3 +164,9 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 - **去掉 ack 后候选消息平均 13.3 → 9.9 条**（15 题全算 13.6→9.9）；任一 gold 仍 **12/12**；全部 gold 仍 **11/12**。
 - 复核修正：L03 的 gold 初划时误含 id 33「好笑」（ack 附和，不在答案文字里）；已移除，L03 gold 改为 [34,35]。修正后 gold 的 role 全是 answer，ack 过滤不再丢 gold。
 - 详见 `docs/research/v0.5-thread-message-roles.md`。
+
+### 快照后补测：锚点 episode 解析
+
+- 同 topic、相邻 thread 时间间隙 ≤30 分钟的碎片合成 episode：**195 thread → 153 episode**；6 个锚点话题全部唯一。
+- 用锚点 mention 的 BGE 相似度解析到 episode：**6/6 top1 命中**（相似度 .871/.733/.919/.790/.916/.787）。
+- 仍只是解析；**relation→时间窗→锚点检索**尚未实现。详见 `docs/research/v0.6-anchor-episode-resolution.md`。
