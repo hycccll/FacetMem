@@ -196,3 +196,10 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 - top1 分数阈值仍不行：work 空题 .005/.000/.001（可分开）但 life L14 空题 .957，有答案题低至 .014。
 - 第一次 prompt 含贴近 L14 的例子，已声明作废；用不含题例的干净版重跑同样 30/30。
 - 只有 6 道空题、同一位判定员、未独立复测；不能宣称泛化。详见 `docs/research/v0.6-abstain-judge.md`。
+
+### 快照后补测：旧十问的证据可答性（干净 prompt）
+
+- 旧十问（8 有答案 + U05/U10 无答案；dev 集）上新证据包（v0.4 parser + BGE 叶子 top5 + cross-encoder）→ 判定 **answer 7 / abstain 3**：U05/U10 正确拒答，U01 被 abstain。
+- U01 不是判错：gold 有 93099+92920 两条，top5 区域只有 92920；92920 的“这个”没前文，缺 93099 的规则内容 → 证据不足。旧口径“任一 gold 进区 8/8”高估了可答性（all-gold top5 7/8）。
+- 7 条 answer 的 supported_ids 全部与 gold 有交集。2 空全拒，1 有答案被拒是检索证据缺失。
+- 详见 `docs/research/v0.6-abstain-old10.md`。
