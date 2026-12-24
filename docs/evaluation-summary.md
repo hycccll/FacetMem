@@ -188,3 +188,11 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 - **blind 端到端 = oracle**：工作 top1 8/10 / MRR .883；生活 top1 5/10 / MRR .550（无锚点 baseline 1/10、.308）。
 - 生活失败：AL08 leaf_candidates 漏覆盖；AL03/04/09 gold 被 answer 过滤；AL01 窗选对但 top1 错。
 - 不是泛化榜：20 题全是手造真锚点、无负例；闸门负例仍看 24 条探针。
+
+### 快照后补测：无答案题证据可答性判定（Round2 30 题）
+
+- 当前链路证据包（work 候选 5 条；life answer 层 4~7 条 + window1）→ 独立 LLM 判定 answer/abstain。
+- **24 有答案全 answer，6 无答案全 abstain（30/30）**；24 个 supported_ids 全部与 gold 有交集。
+- top1 分数阈值仍不行：work 空题 .005/.000/.001（可分开）但 life L14 空题 .957，有答案题低至 .014。
+- 第一次 prompt 含贴近 L14 的例子，已声明作废；用不含题例的干净版重跑同样 30/30。
+- 只有 6 道空题、同一位判定员、未独立复测；不能宣称泛化。详见 `docs/research/v0.6-abstain-judge.md`。
