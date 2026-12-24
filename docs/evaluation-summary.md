@@ -170,3 +170,14 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 - 同 topic、相邻 thread 时间间隙 ≤30 分钟的碎片合成 episode：**195 thread → 153 episode**；6 个锚点话题全部唯一。
 - 用锚点 mention 的 BGE 相似度解析到 episode：**6/6 top1 命中**（相似度 .871/.733/.919/.790/.916/.787）。
 - 仍只是解析；**relation→时间窗→锚点检索**尚未实现。详见 `docs/research/v0.6-anchor-episode-resolution.md`。
+
+### 快照后补测：用户锚点题 20 道（2026-12-24）
+
+- 用户新造 20 题（work/life 各10）；生活 gold 由助手按原文回填并经用户确认；20/20 锚点/关系/gold 方向校验通过。
+- blind parser 20/20 出合法 leaf_candidates（time 全 null，没把锚点换成日期）。
+- **无锚点 baseline vs oracle 锚点时间窗**：
+  - 工作：top1 8/10（MRR .858）→ 8/10（.883）——无 top1 增益；
+  - **生活：top1 1/10（MRR .308）→ 5/10（MRR .550）**（当前 answer 层 + window1 精查口径）。
+- 生活 region 覆盖 9/10（AL08 没覆盖）；answer 过滤后候选含 gold 6/10。全消息不用 answer 过滤敏感性：baseline 1/10、oracle 3/10（过滤整体仍净赚）。
+- 失败：AL08 leaf 候选漏「投敌赚钱讨论」；7/19 条 gold 被判 context；AL03/04/09 因而丢。
+- **属于 oracle 锚点（题目标注已知），不是 blind 端到端成绩**。详见 `docs/research/v0.6-anchor-questions-v2-eval.md`。
