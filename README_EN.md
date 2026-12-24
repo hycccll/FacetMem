@@ -61,3 +61,7 @@ Analysis scripts additionally need `fastembed`, `onnxruntime`, `tokenizers`, `nu
 ## Status and gaps
 
 Implemented as a research prototype, with unit-tested core + offline evaluation scripts. Not done: database/API service, automated ingestion at scale, a fully validated answer synthesizer, layered query relaxation, a complete time-event graph, and production label governance. See the "还没完成" section of the [Chinese README](README.md) and [architecture](docs/architecture.md) for the gap list.
+
+## License
+
+[MIT](LICENSE)

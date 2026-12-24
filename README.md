@@ -111,3 +111,7 @@ BGE 叶子 / cross-encoder 实验需要额外的本地模型与库（fastembed�
 原始聊天与记忆正文**不进仓库**；`data/` 在 `.gitignore` 中。`docs/` 只有统计、消息 id、结论和少量说明用片段。公开仓库可以复现方法与评测协议，不能复现私人数据本身。
 
 历史记录：[v0.2 研究记录](docs/research-record-v0.2.md) · [v0.3 多轴探针](docs/research/v0.3-multiaxis-probe.md) · [v0.4 融合与 parser](docs/research/v0.4-fusion-parser-retest.md) · [Round2 独立测试](docs/research/v0.5-round2-work-life.md) · [候选区精查](docs/research/v0.5-candidate-rerank.md) · [thread/message_role](docs/research/v0.5-thread-message-roles.md) · [时间邻域](docs/research/v0.6-context-window-probe.md) · [锚点闸门](docs/research/v0.6-anchor-gate-probe.md) · [锚点 episode 解析](docs/research/v0.6-anchor-episode-resolution.md)
+
+## License
+
+[MIT](LICENSE)
