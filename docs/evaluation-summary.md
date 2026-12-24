@@ -211,6 +211,15 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 - 映射前后原 Round2 有答案题：work top1 9/12、MRR .854 不变；life top1 8/12、MRR .806 不变；叶子区覆盖均 12/12；候选数略增（5.0→5.17；5.17→5.5）。
 - 未做：定义/置信度、入口闸门、父类继承；只覆盖近邻候选对。详见 `docs/research/v0.6-canonical-registry-v05.md`。
 
+### 快照后补测：topK 证据 → 带引用答案合成（Round2 24 可答）
+
+- 答案合成员只看 query + candidates（无 gold/官方答案），24/24 给出答案；citations 全部来自候选。
+- citation 覆盖：任一 gold **24/24**、全部 gold **22/24**；7 题额外引了支撑消息。
+- 独立评审对照官方答案：**correct 21/24、partial 3、wrong 0、hallucination 0**。
+- partial：W01（两个 gold 都引了，仍漏“小D”）、L08（没引 200→漏“2000 块”）、L12（没引 297→漏“压根没想这个事”）。L08/L12 正好对应 citation all-gold 的两处失败。
+- 单条 top1 合计 17/24，多证据合成 21/24 correct（口径不完全同义，不是严格 A/B）。
+- 详见 `docs/research/v0.6-answer-synthesis.md`。
+
 ### 快照后补测：canonical 定义 + 入口闸门探针
 
 - 定义：work 295（平均置信 .834）、life 140（.887），写进 registry 的 definition/confidence。
