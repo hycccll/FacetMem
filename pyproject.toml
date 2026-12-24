@@ -10,5 +10,12 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
 
+[project.optional-dependencies]
+analysis = ["numpy", "fastembed", "onnxruntime", "tokenizers"]
+
+[project.urls]
+Homepage = "https://github.com/hycccll/FacetMem"
+Repository = "https://github.com/hycccll/FacetMem"
+
 [tool.setuptools.packages.find]
 where = ["src"]

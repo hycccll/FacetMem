@@ -2,6 +2,8 @@
 
 **先用多维分面把记忆缩小成候选区，再在小区里做语义精查。**
 
+[English summary](README_EN.md) · [架构设计](docs/architecture.md) · [评测总表](docs/evaluation-summary.md) · [Query schema v1](docs/schema-v1.md)
+
 FacetMem 是一个记忆检索研究原型：查询先被改写成多维约束 + 三级叶子候选；候选叶子与记忆的三级话题做 BGE 向量匹配，圈出 5~14 条候选记忆；最后只在候选区内用 cross-encoder / BGE / BM25 选出最可能的那一条。
 
 > **分面负责定位，向量与原文负责精查；分面不是最终判官。**
