@@ -181,3 +181,10 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 - 生活 region 覆盖 9/10（AL08 没覆盖）；answer 过滤后候选含 gold 6/10。全消息不用 answer 过滤敏感性：baseline 1/10、oracle 3/10（过滤整体仍净赚）。
 - 失败：AL08 leaf 候选漏「投敌赚钱讨论」；7/19 条 gold 被判 context；AL03/04/09 因而丢。
 - **属于 oracle 锚点（题目标注已知），不是 blind 端到端成绩**。详见 `docs/research/v0.6-anchor-questions-v2-eval.md`。
+
+### 快照后补测：20 道锚点题 blind 端到端
+
+- 闸门 20/20 有锚点、relation 20/20 对；mention→候选池（生命 episode / 工作 记忆 + leaf_candidates）→LLM 复选，18/20 锚点一致（2 题选到相差 8 秒的相邻记忆）。
+- **blind 端到端 = oracle**：工作 top1 8/10 / MRR .883；生活 top1 5/10 / MRR .550（无锚点 baseline 1/10、.308）。
+- 生活失败：AL08 leaf_candidates 漏覆盖；AL03/04/09 gold 被 answer 过滤；AL01 窗选对但 top1 错。
+- 不是泛化榜：20 题全是手造真锚点、无负例；闸门负例仍看 24 条探针。
