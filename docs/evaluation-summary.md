@@ -203,3 +203,10 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 - U01 不是判错：gold 有 93099+92920 两条，top5 区域只有 92920；92920 的“这个”没前文，缺 93099 的规则内容 → 证据不足。旧口径“任一 gold 进区 8/8”高估了可答性（all-gold top5 7/8）。
 - 7 条 answer 的 supported_ids 全部与 gold 有交集。2 空全拒，1 有答案被拒是检索证据缺失。
 - 详见 `docs/research/v0.6-abstain-old10.md`。
+
+### 快照后补测：v05 canonical 三级叶子治理（首轮）
+
+- BGE ≥.75 近邻对 work 21 / life 113；LLM 判 same work 5 / life 11，hierarchical 1，其余 related；不并 related。
+- same 并查集合并（别名可逆）：**work 300→295；life 151→140**；1 个父子（模型本地可跑→苹果本地跑模型）只记录。
+- 映射前后原 Round2 有答案题：work top1 9/12、MRR .854 不变；life top1 8/12、MRR .806 不变；叶子区覆盖均 12/12；候选数略增（5.0→5.17；5.17→5.5）。
+- 未做：定义/置信度、入口闸门、父类继承；只覆盖近邻候选对。详见 `docs/research/v0.6-canonical-registry-v05.md`。
