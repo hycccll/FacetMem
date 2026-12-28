@@ -237,6 +237,13 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
   - ≥95%：113/300（37.7%）、74/337（22%）。
 - 结论：BGE 自动分流可省但救不了多数 life；最大节省是增量/缓存 + LLM 只对低置信/topK 做选择 + 共享词表批量 + 蒸馏。当前无真实 token 计量。详见 `docs/research/v0.6-tag-token-budget.md`。
 
+### 快照后补测：多层粒度 1.0（可导航图，未接检索）
+
+- work：月(3)→场景(13)→canonical leaf(295)→记忆(300)+domain横切：621 节点、1282 边。
+- life：日(10)→thread(195)→leaf(140)→消息(337)+domain：692 节点、1093 边（thread 只作对话段，生活无 scene）。
+- 同类型多父（真实多归属）：work 78/295（domain 77、month1、scene0）；life 99/140（domain82、thread39、day3）。跨类型每个叶天然有 3 个父，不计入多归属。
+- 目前只是图结构和统计，**没有层级感知检索/评测**；“阶段”是月/日占位，上下文下的语义阶段/场景未建。详见 `docs/research/v0.6-multilevel-graph.md`。
+
 ### 快照后补测：canonical 定义 + 入口闸门探针
 
 - 定义：work 295（平均置信 .834）、life 140（.887），写进 registry 的 definition/confidence。
