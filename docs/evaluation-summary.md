@@ -252,6 +252,14 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 - scene_soft +.1 看似 work 10/12（.896），但唯一变化 W06 的 parser scene 是错的（语音与音频 vs gold 记忆与人格）→ 巧合，不采纳。
 - 结论：父层约束目前不能硬过滤，软加分也不稳；hierarchy 仍只是导航图。下一步转标签治理候选池。详见 `docs/research/v0.6-hierarchy-retrieval.md`。
 
+### 快照后补测：标签入口闸门 + 候选池 v1
+
+- `leaf_governance.py` 代码化：exact/alias 直通；未知标签入 CandidatePool；top1 sim≥.75 → pending_review，否则 new_candidate；review 只改池状态，不改 canonical。
+- 旧 v0.4 work 词表 1005 条当新标签流：1 exact 跳过、961 new_candidate、43 pending；LLM 判 **same 1、hierarchical 8、related 34**。
+- same：`详情接口错用a域名` → `详情接口域名错配`（待 apply）；8 条父子待 apply；961 新候选不自动成为 canonical。
+- 修过 bug：首版没先 `resolve_known`，把同名 canonical 也送审；已修并重算（44→43 pending、same 2→1）。
+- 详见 `docs/research/v0.6-leaf-governance-gate.md`。
+
 ### 快照后补测：canonical 定义 + 入口闸门探针
 
 - 定义：work 295（平均置信 .834）、life 140（.887），写进 registry 的 definition/confidence。
