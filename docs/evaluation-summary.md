@@ -260,6 +260,12 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 - 修过 bug：首版没先 `resolve_known`，把同名 canonical 也送审；已修并重算（44→43 pending、same 2→1）。
 - 详见 `docs/research/v0.6-leaf-governance-gate.md`。
 
+### 快照后补测：标签治理 apply → work registry v05.1
+
+- 9 条 approved 候选显式 apply：1 alias（详情接口错用a域名→详情接口域名错配）+ 8 hierarchical（8 个新叶子先补定义）。
+- work v05→v05.1：canonical 295→303、aliases 5→6、hierarchical 0→8；原 v05 保留，changelog + 候选池状态 `applied_*`。
+- 原 `tag_store_v05` 637 条用 v05.1 registry 重校验 0 errors；961 new_candidate 仍未处理；本轮是 LLM 评审后批量 apply，不是逐条人工审批。详见 `docs/research/v0.6-leaf-governance-apply-v05_1.md`。
+
 ### 快照后补测：canonical 定义 + 入口闸门探针
 
 - 定义：work 295（平均置信 .834）、life 140（.887），写进 registry 的 definition/confidence。

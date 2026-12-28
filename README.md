@@ -78,6 +78,7 @@ query
 - **多层粒度 1.0（同日）**：从 tag store 建出可导航图：work 月→场景→leaf→记忆（621 节点/1282 边），life 日→thread→leaf→消息（692/1093）。同类型多父：work 78/295（主要多 domain）、life 99/140；跨 scene 多归属几乎无。**只是图，尚未接检索**；阶段目前是月/日占位。见 [多层图](docs/research/v0.6-multilevel-graph.md)。
 - **层级检索试验（负结果）**：scene/domain 硬过滤掉覆盖（work scene_hard 6/12、覆盖 7/12；domain_hard 8/12、覆盖 11/12）。scene_soft α=.1 的 10/12 是 W06 在错误 scene 下偶然赢，不采纳。scene 非空 7 题只 2 题对上 gold。见 [层级检索](docs/research/v0.6-hierarchy-retrieval.md)。
 - **标签治理入口闸门 v1（2026-12-28）**：`leaf_governance.py`：精确/alias 直通；新标签进 CandidatePool，BGE top1≥.75 进 pending_review，否则 new_candidate；same/hierarchical/related 只改池状态不改 canonical。旧 v0.4 词表 1005 条中 961 new_candidate、43 pending → 判出 same 1、hierarchical 8、related 34；唯一 alias 候选「详情接口错用a域名→详情接口域名错配」待 apply。见 [闸门 v1](docs/research/v0.6-leaf-governance-gate.md)。
+- **标签治理 apply v05.1（同日）**：批准项 apply 成新版本 registry：work canonical 295→303（+8 带定义新叶子）、aliases 5→6、hierarchical 0→8；原 v05 registry 保留，tag_store 637 条在 v05.1 下仍 0 errors。只有 LLM 评审，无逐条人工审批。见 [apply v05.1](docs/research/v0.6-leaf-governance-apply-v05_1.md)。
 - **多层粒度 / 多归属 DAG / 地点轴**：未做。
 - **规模与工程化**：没有向量库/数据库/API；LLM 打标未做 token 预算；当前脚本带实验机绝对路径，不是克隆即跑的一键复现包。
 
