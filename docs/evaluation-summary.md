@@ -220,6 +220,15 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 - 单条 top1 合计 17/24，多证据合成 21/24 correct（口径不完全同义，不是严格 A/B）。
 - 详见 `docs/research/v0.6-answer-synthesis.md`。
 
+### 快照后补测：Tagging Pipeline 1.0 + BGE 标签候选基线
+
+- `tag_store_v05.jsonl`：637 条通过 schema/canonical/alias/definition 校验；work 300（295 canonical，5 alias）、life 337（140 canonical，12 alias 记录；message_role/thread 齐全）。
+- BGE 文本→canonical 叶子候选（以现有 LLM 标签为 gold 回放）：
+  - work text name：top1 **66.7%**、top5 **83.7%**、top10 89.0%；
+  - life text name：top1 31.2%、top5 43.0%；加 thread context → top1 44.8%、top5 58.2%；
+  - addition of definition 多为负或持平（work 59.0%/80.7%）→ 定义不混入向量。
+- 结论：**BGE 只能做预筛候选，仍需 LLM/分类器定 leaf**；Tagging Pipeline 1.0 完成 legacy 标签规范化落库，在线 LLM 闸门/增量缓存/候选池还没做。详见 `docs/research/v0.6-tagging-pipeline.md`。
+
 ### 快照后补测：canonical 定义 + 入口闸门探针
 
 - 定义：work 295（平均置信 .834）、life 140（.887），写进 registry 的 definition/confidence。
