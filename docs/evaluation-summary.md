@@ -244,6 +244,14 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 - 同类型多父（真实多归属）：work 78/295（domain 77、month1、scene0）；life 99/140（domain82、thread39、day3）。跨类型每个叶天然有 3 个父，不计入多归属。
 - 目前只是图结构和统计，**没有层级感知检索/评测**；“阶段”是月/日占位，上下文下的语义阶段/场景未建。详见 `docs/research/v0.6-multilevel-graph.md`。
 
+### 快照后补测：层级感知检索（负结果，不采纳）
+
+- 基线 work top1 9/12 / .854，life 8/12 / .806。
+- domain_soft +.05：work MRR .875（top1 不变），life MRR .792；domain_hard work top1 8、覆盖 11；life 8 / .792。
+- scene_hard work top1 6、覆盖 7；scene 非空 7 题仅 2 题与 gold 场景一致。
+- scene_soft +.1 看似 work 10/12（.896），但唯一变化 W06 的 parser scene 是错的（语音与音频 vs gold 记忆与人格）→ 巧合，不采纳。
+- 结论：父层约束目前不能硬过滤，软加分也不稳；hierarchy 仍只是导航图。下一步转标签治理候选池。详见 `docs/research/v0.6-hierarchy-retrieval.md`。
+
 ### 快照后补测：canonical 定义 + 入口闸门探针
 
 - 定义：work 295（平均置信 .834）、life 140（.887），写进 registry 的 definition/confidence。

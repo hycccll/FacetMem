@@ -76,6 +76,7 @@ query
 - **Tagging Pipeline 1.0（2026-12-28）**：`tagging.py` 把 637 条原始标签（经 alias/definition）规范化为可追溯 tag store + manifest，全部校验通过；工作 300 / 生活 337。纯 BGE text→leaf 只能做前置候选（work top5 83.7%，life 加 thread context 58.2%），还不能替代 LLM/分类器。见 [Tagging Pipeline](docs/research/v0.6-tagging-pipeline.md)。
 - **Token 预算（同日）**：BGE 置信度 top1 在 ≥90% 自动准确率下可自动接收 work 49%、life 27%；topK 需扩到 top50 才能覆盖 97%/85%。最省的是增量+缓存，再是置信度分流、LLM 只选候选、批量/共享词表、蒸馏。尚无真实 token 计量。见 [token 预算](docs/research/v0.6-tag-token-budget.md)。
 - **多层粒度 1.0（同日）**：从 tag store 建出可导航图：work 月→场景→leaf→记忆（621 节点/1282 边），life 日→thread→leaf→消息（692/1093）。同类型多父：work 78/295（主要多 domain）、life 99/140；跨 scene 多归属几乎无。**只是图，尚未接检索**；阶段目前是月/日占位。见 [多层图](docs/research/v0.6-multilevel-graph.md)。
+- **层级检索试验（负结果）**：scene/domain 硬过滤掉覆盖（work scene_hard 6/12、覆盖 7/12；domain_hard 8/12、覆盖 11/12）。scene_soft α=.1 的 10/12 是 W06 在错误 scene 下偶然赢，不采纳。scene 非空 7 题只 2 题对上 gold。见 [层级检索](docs/research/v0.6-hierarchy-retrieval.md)。
 - **多层粒度 / 多归属 DAG / 地点轴**：未做。
 - **规模与工程化**：没有向量库/数据库/API；LLM 打标未做 token 预算；当前脚本带实验机绝对路径，不是克隆即跑的一键复现包。
 
