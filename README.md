@@ -74,6 +74,7 @@ query
 - **拒答 / 澄清 / 分层放宽**：LLM 证据判定在 Round2 30 题上 30/30（24 answer、6 abstain）；旧十问 7 answer / 3 abstain（U01 因缺 93099 证据而 abstain，非判错；8 有答案只收 7，2 空全拒）。样本小、无独立复测，澄清/放宽还没做。top1 分数阈值仍不可靠（生活 L14 空题 .957）。
 - **标签治理**：work 300→295、life 151→140（16 别名 + 1 父子）+ 定义（平均置信 .834/.887）；映射前后 Round2 top1/MRR 不变。入口闸门探针：16 alias 的 BGE top5 命中 canonical 16/16，但 top1 只 15/16 → 需 topK+LLM 判，不能阈值自动并；候选池/审核流未落代码。
 - **Tagging Pipeline 1.0（2026-12-28）**：`tagging.py` 把 637 条原始标签（经 alias/definition）规范化为可追溯 tag store + manifest，全部校验通过；工作 300 / 生活 337。纯 BGE text→leaf 只能做前置候选（work top5 83.7%，life 加 thread context 58.2%），还不能替代 LLM/分类器。见 [Tagging Pipeline](docs/research/v0.6-tagging-pipeline.md)。
+- **Token 预算（同日）**：BGE 置信度 top1 在 ≥90% 自动准确率下可自动接收 work 49%、life 27%；topK 需扩到 top50 才能覆盖 97%/85%。最省的是增量+缓存，再是置信度分流、LLM 只选候选、批量/共享词表、蒸馏。尚无真实 token 计量。见 [token 预算](docs/research/v0.6-tag-token-budget.md)。
 - **多层粒度 / 多归属 DAG / 地点轴**：未做。
 - **规模与工程化**：没有向量库/数据库/API；LLM 打标未做 token 预算；当前脚本带实验机绝对路径，不是克隆即跑的一键复现包。
 

@@ -229,6 +229,14 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
   - addition of definition 多为负或持平（work 59.0%/80.7%）→ 定义不混入向量。
 - 结论：**BGE 只能做预筛候选，仍需 LLM/分类器定 leaf**；Tagging Pipeline 1.0 完成 legacy 标签规范化落库，在线 LLM 闸门/增量缓存/候选池还没做。详见 `docs/research/v0.6-tagging-pipeline.md`。
 
+### 快照后补测：打标 token 预算（BGE 置信度/候选覆盖）
+
+- topK 叶子覆盖：work top5 83.7%、top20 92.3%、top50 97.0%、top100 98.3%；life（context）top5 58.2%、top20 70.6%、top50 84.9%、top100 95.8%。
+- BGE top1 置信度探索性分流（阈值在 637 条上选，未独立校准）：
+  - 要求自动准确率 ≥90%：work 147/300（49%）可自动接收，life 91/337（27%）；
+  - ≥95%：113/300（37.7%）、74/337（22%）。
+- 结论：BGE 自动分流可省但救不了多数 life；最大节省是增量/缓存 + LLM 只对低置信/topK 做选择 + 共享词表批量 + 蒸馏。当前无真实 token 计量。详见 `docs/research/v0.6-tag-token-budget.md`。
+
 ### 快照后补测：canonical 定义 + 入口闸门探针
 
 - 定义：work 295（平均置信 .834）、life 140（.887），写进 registry 的 definition/confidence。
