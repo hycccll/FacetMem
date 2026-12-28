@@ -266,6 +266,14 @@ top5 叶子区（13.6 条，任一 gold 12/12）∩ parser 的其它约束：
 - work v05→v05.1：canonical 295→303、aliases 5→6、hierarchical 0→8；原 v05 保留，changelog + 候选池状态 `applied_*`。
 - 原 `tag_store_v05` 637 条用 v05.1 registry 重校验 0 errors；961 new_candidate 仍未处理；本轮是 LLM 评审后批量 apply，不是逐条人工审批。详见 `docs/research/v0.6-leaf-governance-apply-v05_1.md`。
 
+### 快照后补测：同事实/更新层 v0.1（fact_claim）
+
+- 8 条显式更新候选 → 10 claims（updates 8 / proposed 1 / not_update 1）→ **7 条 fact timeline**；quote 原文精确子串，校验 0 errors。
+- 时间线例：dsh.model_version 1017→1214；mdw.admin.max_devices 6→10；mailbox.read_interval 12h→2min；assistant.name 阿灯→旁白→白。
+- `state_at`：model 12-13=1017 / 12-15=1214；读信 10-23=12h / 10-25=2min；助手名 10-22=阿灯/10-24=白。
+- 重要：这些更新大多只写在**单条记忆的“从 X 改成 Y”**里，旧值记录不在样本；**跨记忆同事实链接未做**。proposed（34579）不进状态。原文不改，仅 memory_id + quote。
+- 详见 `docs/research/v0.6-fact-claims-v0.1.md`；17 个单测全过。
+
 ### 快照后补测：canonical 定义 + 入口闸门探针
 
 - 定义：work 295（平均置信 .834）、life 140（.887），写进 registry 的 definition/confidence。

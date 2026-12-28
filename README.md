@@ -79,6 +79,7 @@ query
 - **层级检索试验（负结果）**：scene/domain 硬过滤掉覆盖（work scene_hard 6/12、覆盖 7/12；domain_hard 8/12、覆盖 11/12）。scene_soft α=.1 的 10/12 是 W06 在错误 scene 下偶然赢，不采纳。scene 非空 7 题只 2 题对上 gold。见 [层级检索](docs/research/v0.6-hierarchy-retrieval.md)。
 - **标签治理入口闸门 v1（2026-12-28）**：`leaf_governance.py`：精确/alias 直通；新标签进 CandidatePool，BGE top1≥.75 进 pending_review，否则 new_candidate；same/hierarchical/related 只改池状态不改 canonical。旧 v0.4 词表 1005 条中 961 new_candidate、43 pending → 判出 same 1、hierarchical 8、related 34；唯一 alias 候选「详情接口错用a域名→详情接口域名错配」待 apply。见 [闸门 v1](docs/research/v0.6-leaf-governance-gate.md)。
 - **标签治理 apply v05.1（同日）**：批准项 apply 成新版本 registry：work canonical 295→303（+8 带定义新叶子）、aliases 5→6、hierarchical 0→8；原 v05 registry 保留，tag_store 637 条在 v05.1 下仍 0 errors。只有 LLM 评审，无逐条人工审批。见 [apply v05.1](docs/research/v0.6-leaf-governance-apply-v05_1.md)。
+- **同事实/更新层 v0.1（2026-12-28）**：`fact_claim.v1` schema + append-only `fact_timeline`；8 条候选→10 claims（updates 8 / proposed 1 / not_update 1）→7 条时间线（如 model 1017→1214、max_devices 6→10、读信 12h→2min、助手名 阿灯→旁白→白）。`state_at` 可按日期读旧值/新值；原文不改。仅单条内显式过渡，跨记忆同事实链接未做。见 [fact claims v0.1](docs/research/v0.6-fact-claims-v0.1.md)。
 - **多层粒度 / 多归属 DAG / 地点轴**：未做。
 - **规模与工程化**：没有向量库/数据库/API；LLM 打标未做 token 预算；当前脚本带实验机绝对路径，不是克隆即跑的一键复现包。
 

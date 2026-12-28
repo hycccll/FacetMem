@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://facetmem.local/schema/fact_claim.v1.json",
+  "title": "FacetMem Fact Claim v1",
+  "description": "Append-only fact transition claim. Always references source memory; never replaces or deletes source text.",
+  "type": "object",
+  "required": ["schema_version", "items"],
+  "properties": {
+    "schema_version": {"const": "facetmem.fact_claim.v1"},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claim_id", "source_memory_id", "relation", "confidence"],
+        "properties": {
+          "claim_id": {"type": "string"},
+          "source_memory_id": {"type": "integer"},
+          "relation": {"enum": ["updates", "proposed", "not_update"]},
+          "fact_key": {"type": ["string", "null"]},
+          "subject": {"type": ["string", "null"]},
+          "attribute": {"type": ["string", "null"]},
+          "old_value": {"type": ["string", "null"]},
+          "new_value": {"type": ["string", "null"]},
+          "quote": {"type": ["string", "null"]},
+          "event_time": {"type": ["string", "null"]},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+          "reason": {"type": "string"}
+        }
+      }
+    }
+  }
+}
