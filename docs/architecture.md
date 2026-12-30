@@ -3,6 +3,8 @@
 更新：2026-12-24　状态：research prototype（v0.5 快照 + 快照后探针）
 适用范围：当前代码、当前评测与下一步设计；历史 v0.3 草案见 [`architecture-v0.3.md`](architecture-v0.3.md)。
 
+> **2026-12-30 更正**：旧 cross-encoder 的 batch16 分数随 batch 组成变化。本文出现的 CE top1/MRR（如 9/12 .854、8/12 .806）为旧口径；b1 重算当前 canonical baseline 为 **work 8/12 .799、life 10/12 .896**。BGE 候选覆盖 12/12 不受影响。见 [`v0.6-hot-bucket-and-batch-bug.md`](research/v0.6-hot-bucket-and-batch-bug.md)。
+
 ## 1. 一句话与边界
 
 **FacetMem = 先用多维分面/三级叶子把候选缩成小区，再在小区内做语义精查。**

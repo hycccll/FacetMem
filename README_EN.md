@@ -13,8 +13,10 @@ Based on an independent Round2 set (12 answerable questions per dataset):
 | | Work 300 memories | Life 337 WeChat messages |
 |---|---:|---:|
 | BM25 top1 | 1/12 | 0/12 |
-| **FacetMem top1 / MRR** | **9/12 (75%) / .854** | **8/12 (66.7%) / .806** |
+| **FacetMem top1 / MRR** | **8/12 (66.7%) / .799** | **10/12 (83.3%) / .896** |
 | **top-5 leaf-region coverage (any gold)** | **12/12** | **12/12** |
+
+> 2026-12-30 correction: the old cross-encoder wrapper's batch-16 scores changed with batch composition; this table is recomputed with `batch_size=1`. The earlier headline numbers (9/12 .854, 8/12 .806) were batch-16 artifacts. BGE leaf-region coverage (12/12) is unaffected.
 
 The top-5 region is not a standard top-5 document ranking: it is the union of all memories attached to the top-5 semantic leaf nodes (5.0 docs on Work; 13.6 messages on Life, 5.2 after `message_role=answer`).
 

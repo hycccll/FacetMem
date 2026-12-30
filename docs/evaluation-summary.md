@@ -2,6 +2,8 @@
 
 更新：2026-12-24　（top5 = **有答案题里，至少一个 gold 进 top5 的比例**；严格找齐全部 gold 另列）
 
+> **2026-12-30 更正**：发现旧 cross-encoder batch16 采分随同批候选数量漂移（batch1 稳定）。用 `batch_size=1` 重算当前 canonical Round2 baseline：**work top1 8/12、MRR .799；life top1 10/12、MRR .896**。本表及旧报告中用 CE 得到的 top1/MRR（尤其 9/12 .854、8/12 .806）为旧 batch16 口径，需按 b1 复核；BGE 叶子候选覆盖 12/12 不受影响。详见 `docs/research/v0.6-hot-bucket-and-batch-bug.md`。
+
 > **口径提醒（重要）**：Round2 表里“三级叶子 BGE”的 100% 是**文档/消息级候选区覆盖**：
 > parser 的 leaf_candidates → BGE 取 top5 叶子 → 这些叶子挂的所有原文档/消息的并集里含任一 gold。
 > 工作每叶大致 1 文档，区域 = 5 条（等价于 top5 文档召回）；生活一个 topic 挂多条消息，区域平均 13.3 条（6~23），
